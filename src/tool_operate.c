@@ -1395,7 +1395,6 @@ static CURLcode setup_etag_files(struct OperationConfig *config,
   CURLcode result = CURLE_OK;
   *break_loop = FALSE;
 
-  /* --etag-save */
   memset(etag_save, 0, sizeof(*etag_save));
   etag_save->stream = stdout;
 
@@ -1405,6 +1404,16 @@ static CURLcode setup_etag_files(struct OperationConfig *config,
     if(result)
       return result;
   }
+  return result;
+}
+
+/* Open the --etag-save file once the transfer is known to run. */
+static CURLcode setup_etag_save(struct OperationConfig *config,
+                                struct OutStruct *etag_save,
+                                bool *break_loop)
+{
+  CURLcode result = CURLE_OK;
+  *break_loop = FALSE;
 
   if(config->etag_save_file) {
     bool badetag = FALSE;
@@ -1586,6 +1595,14 @@ static CURLcode create_single(struct OperationConfig *config,
     result = append2query(config, per);
     if(result)
       goto fail;
+
+    if(!per->skip) {
+      result = setup_etag_save(config, &per->etag_save, &break_loop);
+      if(result || break_loop) {
+        (void)discard_per_transfer(per);
+        return result;
+      }
+    }
 
     if((!per->outfile || !strcmp(per->outfile, "-")) &&
        !config->use_ascii) {

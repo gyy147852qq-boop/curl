@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="US-ASCII"?>
+<testcase>
+<info>
+<keywords>
+HTTP
+HTTP GET
+--skip-existing
+--etag-save
+</keywords>
+</info>
+
+<reply>
+</reply>
+
+<client>
+<server>
+http
+</server>
+<name>
+--skip-existing does not create the --etag-save file
+</name>
+<command option="no-output">
+--skip-existing --etag-save %LOGDIR/etag -o %LOGDIR/out http://%HOSTIP:%HTTPPORT/%TESTNUMBER
+</command>
+<file name="%LOGDIR/out">
+content
+</file>
+</client>
+
+<verify>
+<stderr mode="text">
+Note: skips transfer, "%LOGDIR/out" exists locally
+</stderr>
+<file name="%LOGDIR/out">
+content
+</file>
+<notexists>
+%LOGDIR/etag
+</notexists>
+</verify>
+</testcase>
